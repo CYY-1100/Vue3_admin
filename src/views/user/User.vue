@@ -11,6 +11,7 @@
             @keyup.enter="handleSearch"
           />
         </el-form-item>
+
         <el-form-item label="手机号码:">
           <el-input
             v-model="searchForm.phonenumber"
@@ -19,12 +20,14 @@
             @keyup.enter="handleSearch"
           />
         </el-form-item>
+
         <el-form-item label="状态：">
           <el-select v-model="searchForm.status" placeholder="全部" clearable style="width: 120px">
             <el-option label="正常" :value="1" />
             <el-option label="停用" :value="0" />
           </el-select>
         </el-form-item>
+
         <el-form-item>
           <el-button @click="handleSearch" type="primary">查询</el-button>
           <el-button @click="resetSearch">重置</el-button>
@@ -36,17 +39,14 @@
       <!-- 功能区 -->
       <el-row justify="space-between" class="table-header">
         <span>
-          <el-button type="primary" size="small" @click="handleAddEdit()">
-            <el-icon style="margin-right: 4px"><Plus /></el-icon>新增用户
-          </el-button>
+          <el-button type="primary" size="small" @click="handleAddEdit()"> 新增 </el-button>
           <el-button
             type="danger"
             size="small"
             plain
             :disabled="multipleSelection.length === 0"
             @click="handleBatchDelete"
-          >
-            <el-icon style="margin-right: 4px"><Delete /></el-icon>批量删除
+            >批量删除
           </el-button>
         </span>
 
@@ -147,13 +147,13 @@
     </el-card>
 
     <!-- 新增、编辑对话框 -->
-    <UserAddEdit
+    <!-- <UserAddEdit
       v-if="dialogVisible"
       :dialogVisible="dialogVisible"
       :userId="currentUserId"
       @closeDialog="closeDialog"
       @success="queryUserList"
-    />
+    /> -->
 
     <!-- 重置密码对话框 -->
     <el-dialog v-model="resetPwdVisible" title="重置密码" width="400px">
@@ -207,7 +207,6 @@
 <script lang="ts" setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, ElTable } from 'element-plus'
-import { Plus, Delete } from '@element-plus/icons-vue'
 // import UserAddEdit from './components/UserAddEdit.vue'
 
 // --- 默认头像 ---
@@ -427,7 +426,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 10px;
   box-sizing: border-box;
 }
 

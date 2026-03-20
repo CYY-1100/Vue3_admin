@@ -47,9 +47,7 @@
       <!-- 功能区 -->
       <el-row justify="space-between" class="table-header">
         <span>
-          <el-button type="warning" size="small" plain @click="handleExport">
-            <el-icon style="margin-right: 4px"><Download /></el-icon>导出
-          </el-button>
+          <el-button type="warning" size="small" plain @click="handleExport"> 导出 </el-button>
           <el-button
             type="danger"
             size="small"
@@ -57,10 +55,7 @@
             :disabled="multipleSelection.length === 0"
             @click="handleBatchDelete"
           >
-            <el-icon style="margin-right: 4px"><Delete /></el-icon>批量删除
-          </el-button>
-          <el-button type="danger" size="small" plain @click="handleClean">
-            <el-icon style="margin-right: 4px"><DeleteLeft /></el-icon>清空
+            批量删除
           </el-button>
         </span>
 
@@ -311,7 +306,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 10px;
   box-sizing: border-box;
 }
 

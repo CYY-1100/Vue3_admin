@@ -49,7 +49,6 @@
         :data="tableData"
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
         v-loading="loading"
-        :stripe="true"
         class="table-content"
       >
         <el-table-column prop="name" label="部门名称" min-width="200" show-overflow-tooltip />

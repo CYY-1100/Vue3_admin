@@ -105,11 +105,45 @@ const menuList = [
     children: [
       {
         title: '通知列表',
-        index: '/settings/pram',
+        index: '/notice/notice',
       },
       {
         title: '公告列表',
-        index: '/settings/dict',
+        index: '/notice/list',
+      },
+    ],
+  },
+  {
+    title: '数据分析',
+    index: '/data',
+    icon: 'Notification',
+    children: [
+      {
+        title: '通知列表',
+        index: '/notice/notice',
+      },
+      {
+        title: '公告列表',
+        index: '/notice/list',
+      },
+    ],
+  },
+  {
+    title: '系统设置',
+    index: '/settings',
+    icon: 'Key',
+    children: [
+      {
+        title: '参数配置',
+        index: '/setting/param',
+      },
+      {
+        title: '数据字典',
+        index: '/setting/dict',
+      },
+      {
+        title: '菜单列表',
+        index: '/auth/menu',
       },
     ],
   },
@@ -122,31 +156,17 @@ const menuList = [
         title: '服务监控',
         index: '/monitor/pram',
       },
-    ],
-  },
-  {
-    title: '系统设置',
-    index: '/settings',
-    icon: 'Setting',
-    children: [
       {
-        title: '参数配置',
-        index: '/settings/pram',
+        title: '服务监控',
+        index: '/monitor/pram',
       },
       {
-        title: '数据字典',
-        index: '/settings/dict',
+        title: '服务监控',
+        index: '/monitor/pram',
       },
-    ],
-  },
-  {
-    title: '权限管理',
-    index: '/auth',
-    icon: 'Key',
-    children: [
       {
-        title: '菜单列表',
-        index: '/user',
+        title: '服务监控',
+        index: '/monitor/pram',
       },
     ],
   },

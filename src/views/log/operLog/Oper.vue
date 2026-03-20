@@ -48,18 +48,10 @@
       <el-row justify="space-between" class="table-header">
         <span>
           <!-- 日志通常不允许随意删除单条，只提供导出或清空 -->
-          <el-button type="warning" size="small" plain @click="handleExport">
-            <el-icon style="margin-right: 4px"><Download /></el-icon>导出
-          </el-button>
-          <el-button
-            type="danger"
-            size="small"
-            plain
-            @click="handleClean"
-            v-hasPermi="['system:operlog:remove']"
-          >
+          <el-button type="warning" size="small" plain @click="handleExport"> 导出 </el-button>
+          <!-- <el-button type="danger" size="small" plain @click="handleClean">
             <el-icon style="margin-right: 4px"><Delete /></el-icon>清空
-          </el-button>
+          </el-button> -->
         </span>
 
         <span>
@@ -330,7 +322,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 10px;
   box-sizing: border-box;
 }
 

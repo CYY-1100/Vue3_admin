@@ -26,8 +26,10 @@ const router = createRouter({
       children: [
         {
           path: '/home',
-          redirect: '/user/role',
+          name: 'dashboard',
+          component: () => import('@/views/dashboard/Dashboard.vue'),
         },
+        // 用户管理
         {
           path: '/user/list',
           name: 'users',
@@ -43,6 +45,7 @@ const router = createRouter({
           name: 'dept',
           component: () => import('@/views/dept/Dept.vue'),
         },
+        // 日志管理
         {
           path: '/log/list',
           name: 'operLog',
@@ -52,6 +55,34 @@ const router = createRouter({
           path: '/log/user',
           name: 'loginLog',
           component: () => import('@/views/log/loginLog/LoginLog.vue'),
+        },
+        // 通知公告
+        {
+          path: '/notice/notice',
+          name: 'notice',
+          component: () => import('@/views/notice/Notice.vue'),
+        },
+        {
+          path: '/notice/list',
+          name: 'announcement',
+          component: () => import('@/views/announcement/Announcement.vue'),
+        },
+        // 系统设置
+        {
+          path: '/setting/dict',
+          name: 'dict',
+          component: () => import('@/views/dict/Dict.vue'),
+        },
+        {
+          path: '/setting/param',
+          name: 'param',
+          component: () => import('@/views/param/Param.vue'),
+        },
+        //
+        {
+          path: '/auth/menu',
+          name: 'menu',
+          component: () => import('@/views/menu/Menu.vue'),
         },
       ],
     },

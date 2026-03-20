@@ -35,20 +35,11 @@
     <el-card shadow="never" class="table-card">
       <!-- 功能区 -->
       <el-row justify="space-between" class="table-header">
-        <span>
-          <el-button type="primary" size="small" @click="handleAddEdit()">
-            <el-icon style="margin-right: 4px"><Plus /></el-icon>新增
-          </el-button>
-          <!-- 角色管理通常不需要导入导出，如需可保留 -->
-          <el-button type="warning" size="small" plain @click="handleExport">导出</el-button>
-        </span>
+        <el-button type="primary" size="small" @click="handleAddEdit()"> 新增 </el-button>
 
-        <span>
-          <!-- 移除了展开/收起按钮，因为角色是扁平列表 -->
-          <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
-            {{ isShowSearch ? '隐藏搜索' : '显示搜索' }}
-          </el-button>
-        </span>
+        <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
+          {{ isShowSearch ? '隐藏搜索' : '显示搜索' }}
+        </el-button>
       </el-row>
 
       <!-- 表格 -->
@@ -100,13 +91,13 @@
 
     <!-- 新增、编辑对话框 -->
     <!-- 注意：需要创建对应的 RoleAddEdit.vue 组件 -->
-    <RoleAddEdit
+    <!-- <RoleAddEdit
       v-if="dialogVisible"
       :dialogVisible="dialogVisible"
       :roleId="currentRoleId"
       @closeDialog="closeDialog"
       @success="queryRoleList"
-    />
+    /> -->
 
     <!-- 分配权限对话框 (示例占位，实际需单独组件或抽屉) -->
     <el-dialog v-model="permDialogVisible" title="分配权限" width="30%">
@@ -274,7 +265,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 10px; /* 增加一点内边距 */
   box-sizing: border-box;
 }
 
