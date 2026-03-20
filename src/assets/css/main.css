@@ -1,0 +1,18 @@
+@import 'modern-normalize/modern-normalize.css';
+
+/* 补充一些项目特定的全局设置 */
+html,
+body {
+  height: 100%;
+  background-color: #f5f7fa; /* 常见的后台管理系统背景色 */
+}
+
+#app {
+  height: 100%;
+}
+
+/* 移除 a 标签默认下划线 (如果项目需要) */
+a {
+  text-decoration: none;
+  color: inherit;
+}

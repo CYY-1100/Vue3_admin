@@ -1,0 +1,169 @@
+<template>
+  <el-aside :width="isCollapse ? '64px' : '240px'" class="layout-aside">
+    <el-menu
+      :default-active="activeMenu"
+      class="side-menu"
+      :collapse="isCollapse"
+      background-color="#304156"
+      text-color="#bfcbd9"
+      active-text-color="#409EFF"
+      :unique-opened="true"
+      router
+    >
+      <el-menu-item index="/home">
+        <el-icon>
+          <House />
+        </el-icon>
+        <template #title>首页</template>
+      </el-menu-item>
+
+      <template v-for="item in menuList">
+        <el-menu-item :index="item.index" v-if="!item.children" :key="item.index">
+          <el-icon v-if="item.icon">
+            <component :is="item.icon" />
+          </el-icon>
+          <template #title>{{ item.title }}</template>
+        </el-menu-item>
+
+        <el-sub-menu :index="item.index" v-if="item.children" :key="item.index">
+          <template #title
+            ><el-icon v-if="item.icon">
+              <component :is="item.icon" />
+            </el-icon>
+            <span>
+              {{ item.title }}
+            </span></template
+          >
+          <el-menu-item v-for="child in item.children" :index="child.index" :key="child.index">
+            <el-icon v-if="child.icon">
+              <component :is="child.icon" />
+            </el-icon>
+
+            <template #title
+              ><span>
+                {{ child.title }}
+              </span></template
+            >
+          </el-menu-item>
+        </el-sub-menu>
+      </template>
+    </el-menu>
+  </el-aside>
+</template>
+
+<script setup>
+const props = defineProps({
+  isCollapse: {
+    type: Boolean,
+    required: true,
+  },
+  activeMenu: {
+    type: String,
+    required: true,
+  },
+})
+
+const menuList = [
+  {
+    title: '用户管理',
+    index: '/user',
+    icon: 'User',
+    children: [
+      {
+        title: '部门列表',
+        index: '/user/dept',
+      },
+      {
+        title: '角色列表',
+        index: '/user/role',
+      },
+      {
+        title: '用户列表',
+        index: '/user/list',
+      },
+    ],
+  },
+  {
+    title: '日志管理',
+    index: '/log',
+    icon: 'Document',
+    children: [
+      {
+        title: '操作日志',
+        index: '/log/list',
+      },
+      {
+        title: '登录日志',
+        index: '/log/user',
+      },
+    ],
+  },
+  {
+    title: '通知公告',
+    index: '/notice',
+    icon: 'Notification',
+    children: [
+      {
+        title: '通知列表',
+        index: '/settings/pram',
+      },
+      {
+        title: '公告列表',
+        index: '/settings/dict',
+      },
+    ],
+  },
+  {
+    title: '系统监控',
+    index: '/monitor',
+    icon: 'Monitor',
+    children: [
+      {
+        title: '服务监控',
+        index: '/monitor/pram',
+      },
+    ],
+  },
+  {
+    title: '系统设置',
+    index: '/settings',
+    icon: 'Setting',
+    children: [
+      {
+        title: '参数配置',
+        index: '/settings/pram',
+      },
+      {
+        title: '数据字典',
+        index: '/settings/dict',
+      },
+    ],
+  },
+  {
+    title: '权限管理',
+    index: '/auth',
+    icon: 'Key',
+    children: [
+      {
+        title: '菜单列表',
+        index: '/user',
+      },
+    ],
+  },
+]
+</script>
+
+<style scoped>
+.layout-aside {
+  background-color: #304156;
+  transition: width 0.3s;
+  overflow-x: hidden;
+  flex-shrink: 0; /* 关键：禁止侧边栏被压缩 */
+  display: flex;
+  flex-direction: column;
+}
+
+.side-menu {
+  border-right: none;
+}
+</style>
