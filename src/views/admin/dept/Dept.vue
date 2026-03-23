@@ -262,7 +262,7 @@ onMounted(() => {
 }
 
 .search-card {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .search-form .el-form-item {
@@ -277,7 +277,7 @@ onMounted(() => {
 }
 
 .table-header {
-  margin-bottom: 15px;
+  margin-bottom: 16px;
 }
 
 :deep(.table-content) {

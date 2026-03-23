@@ -13,8 +13,8 @@
           :size="32"
           src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
         />
-        <span class="username">管理员</span>
-        <el-icon><ArrowDown /></el-icon>
+        <span class="username">{{ username }}</span>
+        <el-icon color="#fff"><ArrowDown /></el-icon>
       </span>
       <template #dropdown>
         <el-dropdown-menu>
@@ -36,6 +36,8 @@ const props = defineProps({
     required: true,
   },
 })
+
+let username = localStorage.getItem('username')
 
 function handleCommand(cmd: string) {
   switch (cmd) {

@@ -4,21 +4,27 @@
     <el-row class="main">
       <Aside :isCollapse="isCollapse" :activeMenu="activeMenu"></Aside>
       <el-main class="content">
-        <router-view />
+        <RouterView />
       </el-main>
     </el-row>
   </el-col>
 </template>
 
-<script setup>
-import Head from '@/layout/Head.vue'
-import Aside from '@/layout/Aside.vue'
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import Head from '@/views/layout/Head.vue'
+import Aside from '@/views/layout/Aside.vue'
 
-// 侧边栏折叠状态
 const isCollapse = ref(false)
+const route = useRoute()
 const activeMenu = ref('/home')
 
-function handleCollapse(val) {
+watch(() => route.path, (newPath) => {
+  activeMenu.value = newPath
+}, { immediate: true })
+
+function handleCollapse(val: boolean) {
   isCollapse.value = val
 }
 </script>

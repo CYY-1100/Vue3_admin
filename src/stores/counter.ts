@@ -1,6 +1,12 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
 
 export const useGlobalStore = defineStore('global', () => {
-  return {}
+  // username
+  let username = localStorage.getItem('username') || ''
+
+  // 动作 (actions)
+  function getUserName() {
+    return username
+  }
+  return { username, getUserName }
 })

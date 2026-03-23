@@ -1,6 +1,5 @@
 <template>
   <div class="user-container">
-    <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card" v-show="isShowSearch">
       <el-form :inline="true" :model="searchForm" class="search-form">
         <el-form-item label="用户名称:">
@@ -36,7 +35,6 @@
     </el-card>
 
     <el-card shadow="never" class="table-card">
-      <!-- 功能区 -->
       <el-row justify="space-between" class="table-header">
         <span>
           <el-button type="primary" size="small" @click="handleAddEdit()"> 新增 </el-button>
@@ -57,7 +55,6 @@
         </span>
       </el-row>
 
-      <!-- 表格 -->
       <el-table
         ref="userTableRef"
         :data="tableData"
@@ -132,7 +129,6 @@
         </el-table-column>
       </el-table>
 
-      <!-- 分页 (模拟) -->
       <div class="pagination-container">
         <el-pagination
           v-model:current-page="pagination.currentPage"
@@ -146,16 +142,6 @@
       </div>
     </el-card>
 
-    <!-- 新增、编辑对话框 -->
-    <!-- <UserAddEdit
-      v-if="dialogVisible"
-      :dialogVisible="dialogVisible"
-      :userId="currentUserId"
-      @closeDialog="closeDialog"
-      @success="queryUserList"
-    /> -->
-
-    <!-- 重置密码对话框 -->
     <el-dialog v-model="resetPwdVisible" title="重置密码" width="400px">
       <el-form :model="resetPwdForm" label-width="80px">
         <el-form-item label="新密码">
@@ -183,7 +169,6 @@
       </template>
     </el-dialog>
 
-    <!-- 分配角色对话框 (简化版) -->
     <el-dialog v-model="allocRoleVisible" title="分配角色" width="400px">
       <el-form>
         <el-form-item label="选择角色">
@@ -207,12 +192,9 @@
 <script lang="ts" setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, ElTable } from 'element-plus'
-// import UserAddEdit from './components/UserAddEdit.vue'
 
-// --- 默认头像 ---
 const defaultAvatar = 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'
 
-// --- 模拟数据 ---
 const mockData = [
   {
     id: 1,
@@ -249,7 +231,6 @@ const mockData = [
   },
 ]
 
-// --- 状态定义 ---
 const isShowSearch = ref(true)
 const loading = ref(false)
 const dialogVisible = ref(false)
@@ -271,32 +252,25 @@ const pagination = reactive({
   total: 0,
 })
 
-// 表格数据
 const tableData = ref<any[]>([])
 const userTableRef = ref<typeof ElTable | null>(null)
 
-// 重置密码表单
 const resetPwdForm = reactive({
   password: '',
   confirmPassword: '',
 })
 
-// 分配角色临时变量
 const selectedRoles = ref<string[]>([])
-
-// --- 方法定义 ---
 
 function closeDialog() {
   dialogVisible.value = false
 }
 
-// 加载数据
 const queryUserList = () => {
   loading.value = true
   setTimeout(() => {
     let data = JSON.parse(JSON.stringify(mockData))
 
-    // 简单的前端过滤模拟
     if (searchForm.username) {
       data = data.filter((item: any) => item.username.includes(searchForm.username))
     }
@@ -308,7 +282,6 @@ const queryUserList = () => {
     }
 
     pagination.total = data.length
-    // 模拟分页切片
     const start = (pagination.currentPage - 1) * pagination.pageSize
     const end = start + pagination.pageSize
     tableData.value = data.slice(start, end)
@@ -317,13 +290,11 @@ const queryUserList = () => {
   }, 500)
 }
 
-// 搜索
 const handleSearch = () => {
   pagination.currentPage = 1
   queryUserList()
 }
 
-// 重置
 const resetSearch = () => {
   searchForm.username = ''
   searchForm.phonenumber = ''
@@ -331,18 +302,15 @@ const resetSearch = () => {
   handleSearch()
 }
 
-// 多选变化
 const handleSelectionChange = (selection: any[]) => {
   multipleSelection.value = selection
 }
 
-// 新增/修改用户
 function handleAddEdit(row?: any) {
   currentUserId.value = row ? row.id : ''
   dialogVisible.value = true
 }
 
-// 删除用户
 function handleDelete(row: any) {
   ElMessageBox.confirm(`确定要删除用户【${row.username}】吗？`, '警告', {
     confirmButtonText: '确定',
@@ -355,7 +323,6 @@ function handleDelete(row: any) {
     .catch(() => {})
 }
 
-// 批量删除
 function handleBatchDelete() {
   const ids = multipleSelection.value.map((item) => item.id).join(',')
   ElMessageBox.confirm(`确定要删除选中的 ${multipleSelection.value.length} 个用户吗？`, '警告', {
@@ -364,7 +331,7 @@ function handleBatchDelete() {
     type: 'warning',
   })
     .then(() => {
-      deleteUser(ids) // 传入逗号分隔的ID
+      deleteUser(ids)
     })
     .catch(() => {})
 }
@@ -374,13 +341,11 @@ function deleteUser(ids: string | number) {
   queryUserList()
 }
 
-// 状态切换
 function handleStatusChange(row: any) {
   const text = row.status === 1 ? '启用' : '停用'
   ElMessage.success(`已${text}用户：${row.username}`)
 }
 
-// 重置密码逻辑
 function handleResetPwd(row: any) {
   currentUserId.value = row.id
   resetPwdForm.password = ''
@@ -397,20 +362,17 @@ function submitResetPwd() {
     ElMessage.error('两次输入的密码不一致')
     return
   }
-  // 调用 API
   ElMessage.success('密码重置成功')
   resetPwdVisible.value = false
 }
 
-// 分配角色逻辑
 function handleAllocRole(row: any) {
   currentUserId.value = row.id
-  selectedRoles.value = [...row.roles] // 复制当前角色
+  selectedRoles.value = [...row.roles]
   allocRoleVisible.value = true
 }
 
 function submitAllocRole() {
-  // 调用 API 更新用户角色
   ElMessage.success('角色分配成功')
   allocRoleVisible.value = false
   queryUserList()
@@ -430,7 +392,7 @@ onMounted(() => {
 }
 
 .search-card {
-  margin-bottom: 15px;
+  margin-bottom: 16px;
 }
 
 .search-form .el-form-item {
@@ -446,7 +408,7 @@ onMounted(() => {
 }
 
 .table-header {
-  margin-bottom: 15px;
+  margin-bottom: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -462,12 +424,12 @@ onMounted(() => {
 }
 
 .pagination-container {
-  margin-top: 15px;
+  margin-top: 16px;
   display: flex;
   justify-content: flex-end;
 }
 
 :deep(.el-table__row) {
-  height: 55px; /* 用户列表行高稍大一点以容纳头像 */
+  height: 55px;
 }
 </style>

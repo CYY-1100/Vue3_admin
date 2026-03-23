@@ -162,7 +162,7 @@
             }}</small
           >
         </p>
-        <hr style="margin: 15px 0" />
+        <hr style="margin: 16px 0" />
         <div class="content-body" v-html="currentAnnouncement.content"></div>
       </div>
       <template #footer>
@@ -436,7 +436,7 @@ onMounted(() => {
 }
 
 .search-card {
-  margin-bottom: 15px;
+  margin-bottom: 16px;
 }
 
 .search-form .el-form-item {
@@ -452,7 +452,7 @@ onMounted(() => {
 }
 
 .table-header {
-  margin-bottom: 15px;
+  margin-bottom: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -468,7 +468,7 @@ onMounted(() => {
 }
 
 .pagination-container {
-  margin-top: 15px;
+  margin-top: 16px;
   display: flex;
   justify-content: flex-end;
 }

@@ -5,34 +5,16 @@
         <span>XXX系统</span>
       </div>
 
-      <el-form
-        ref="loginFormRef"
-        :model="loginForm"
-        :rules="rules"
-        label-width="0"
-        size="large"
-        status-icon
-      >
+      <el-form ref="loginFormRef" :model="loginForm" :rules="rules" label-width="0" size="large" status-icon>
         <!-- 用户名输入框 -->
         <el-form-item prop="username">
-          <el-input
-            v-model="loginForm.username"
-            placeholder="请输入用户名"
-            prefix-icon="User"
-            clearable
-          />
+          <el-input v-model="loginForm.username" placeholder="请输入用户名" prefix-icon="User" clearable />
         </el-form-item>
 
         <!-- 密码输入框 -->
         <el-form-item prop="password">
-          <el-input
-            v-model="loginForm.password"
-            type="password"
-            placeholder="请输入密码"
-            prefix-icon="Lock"
-            show-password
-            @keyup.enter="handleLogin"
-          />
+          <el-input v-model="loginForm.password" type="password" placeholder="请输入密码" prefix-icon="Lock" show-password
+            @keyup.enter="handleLogin" />
         </el-form-item>
 
         <!-- 额外链接 (可选) -->
@@ -91,13 +73,19 @@ const handleLogin = async () => {
 }
 
 function login() {
-  loading.value = false
+
   // 模拟成功
-  if (loginForm.username === 'admin' && loginForm.password === '123456') {
+  if (
+    loginForm.username === 'user' ||
+    loginForm.username === 'master' ||
+    loginForm.username === 'admin'
+  ) {
+    loading.value = false
     ElMessage.success('登录成功！')
-    localStorage.setItem('token', '1234567890')
+    localStorage.setItem('username', loginForm.username)
     router.push('/home')
   } else {
+    loading.value = false
     ElMessage.error('用户名或密码错误')
   }
 }
@@ -119,7 +107,7 @@ function login() {
   width: 400px;
   padding: 20px;
   border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); */
 }
 
 .card-header {

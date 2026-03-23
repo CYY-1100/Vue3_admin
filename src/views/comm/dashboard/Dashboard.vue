@@ -1,6 +1,5 @@
 <template>
   <div class="dashboard-container">
-    <!-- 统计卡片区 -->
     <el-row :gutter="20" class="stat-cards">
       <el-col :xs="24" :sm="12" :md="6">
         <el-card shadow="hover">
@@ -11,7 +10,7 @@
             <p class="text-desc">今日访问</p>
             <p class="text-number">12,658</p>
             <p class="text-trend">
-              <el-icon :class="trendIconClass"><ArrowUp /></el-icon>
+              <el-icon class="text-up"><ArrowUp /></el-icon>
               <span>12%</span>
             </p>
           </div>
@@ -27,7 +26,7 @@
             <p class="text-desc">总销售额</p>
             <p class="text-number">¥23,658</p>
             <p class="text-trend">
-              <el-icon :class="trendIconClass"><ArrowUp /></el-icon>
+              <el-icon class="text-up"><ArrowUp /></el-icon>
               <span>8.2%</span>
             </p>
           </div>
@@ -43,7 +42,7 @@
             <p class="text-desc">下载数</p>
             <p class="text-number">1,234</p>
             <p class="text-trend">
-              <el-icon :class="trendIconClass"><ArrowDown /></el-icon>
+              <el-icon class="text-down"><ArrowDown /></el-icon>
               <span>3.1%</span>
             </p>
           </div>
@@ -59,17 +58,14 @@
             <p class="text-desc">待回复</p>
             <p class="text-number">24</p>
             <p class="text-trend">
-              <el-icon :class="trendIconClass"><ArrowUp /></el-icon>
+              <el-icon class="text-up"><ArrowUp /></el-icon>
               <span>2.5%</span>
             </p>
           </div>
         </el-card>
       </el-col>
     </el-row>
-
-    <!-- 图表和列表区 -->
     <el-row :gutter="20" class="main-content">
-      <!-- 左侧：访问趋势图 -->
       <el-col :xs="24" :sm="24" :md="16">
         <el-card shadow="never" class="chart-card">
           <template #header>
@@ -78,11 +74,8 @@
           <div ref="lineChartRef" class="chart-container"></div>
         </el-card>
       </el-col>
-
-      <!-- 右侧：快捷操作 & 待办事项 -->
       <el-col :xs="24" :sm="24" :md="8">
         <el-row :gutter="20">
-          <!-- 快捷操作 -->
           <el-col :span="12">
             <el-card shadow="never" class="quick-actions-card">
               <template #header>
@@ -99,7 +92,6 @@
             </el-card>
           </el-col>
 
-          <!-- 待办事项 -->
           <el-col :span="12">
             <el-card shadow="never" class="todo-card">
               <template #header>
@@ -123,7 +115,6 @@
       </el-col>
     </el-row>
 
-    <!-- 底部：用户分布饼图 -->
     <el-row :gutter="20" class="bottom-charts">
       <el-col :span="24">
         <el-card shadow="never" class="chart-card">
@@ -138,19 +129,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { User, Shop, Download, ChatLineRound, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import * as echarts from 'echarts/core'
 import { LineChart, PieChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 
-// 注册ECharts所需组件
 echarts.use([LineChart, PieChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer])
 
-// --- 引用定义 ---
 const lineChartRef = ref<HTMLDivElement>()
 const pieChartRef = ref<HTMLDivElement>()
+let lineChart: echarts.ECharts | null = null
+let pieChart: echarts.ECharts | null = null
+const resizeHandlers: (() => void)[] = []
 
 // --- 模拟数据 ---
 const quickActions = [
@@ -170,24 +162,24 @@ const todoList = ref([
   { id: 5, title: '更新产品文档', done: false, type: '' },
 ])
 
-// --- 计算属性 ---
-const trendIconClass = computed(() => {
-  return (isUp: boolean = true) => ({
-    'text-up': isUp,
-    'text-down': !isUp,
-  })
-})
-
-// --- 图表初始化 ---
 onMounted(() => {
   initLineChart()
   initPieChart()
 })
 
+onUnmounted(() => {
+  resizeHandlers.forEach((handler) => window.removeEventListener('resize', handler))
+  resizeHandlers.length = 0
+  lineChart?.dispose()
+  pieChart?.dispose()
+  lineChart = null
+  pieChart = null
+})
+
 const initLineChart = () => {
   if (!lineChartRef.value) return
-  const chart = echarts.init(lineChartRef.value)
-  chart.setOption({
+  lineChart = echarts.init(lineChartRef.value)
+  lineChart.setOption({
     tooltip: {
       trigger: 'axis',
     },
@@ -212,16 +204,17 @@ const initLineChart = () => {
       left: '3%',
       right: '4%',
       bottom: '3%',
-      containLabel: true,
     },
   })
-  window.addEventListener('resize', () => chart.resize())
+  const handler = () => lineChart?.resize()
+  window.addEventListener('resize', handler)
+  resizeHandlers.push(handler)
 }
 
 const initPieChart = () => {
   if (!pieChartRef.value) return
-  const chart = echarts.init(pieChartRef.value)
-  chart.setOption({
+  pieChart = echarts.init(pieChartRef.value)
+  pieChart.setOption({
     tooltip: {
       trigger: 'item',
     },
@@ -250,21 +243,15 @@ const initPieChart = () => {
         },
       },
     ],
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true,
-    },
   })
-  window.addEventListener('resize', () => chart.resize())
+  const handler = () => pieChart?.resize()
+  window.addEventListener('resize', handler)
+  resizeHandlers.push(handler)
 }
 </script>
 
 <style scoped>
 .dashboard-container {
-  padding: 20px;
-  background-color: #f5f7f9;
   min-height: 100%;
   box-sizing: border-box;
 }
