@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+import { onBeforeMount } from 'vue'
 const props = defineProps({
   isCollapse: {
     type: Boolean,
