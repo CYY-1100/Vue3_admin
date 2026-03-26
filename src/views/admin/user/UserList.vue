@@ -50,8 +50,26 @@
 
         <span>
           <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
-            {{ isShowSearch ? '隐藏搜索' : '显示搜索' }}
+            {{ isShowSearch ? '隐藏' : '显示' }}
           </el-button>
+          <el-popover placement="bottom-end" :width="200" trigger="click">
+            <template #reference>
+              <el-button type="info" size="small">
+                <el-icon><Setting /></el-icon>
+
+              </el-button>
+            </template>
+            <div class="column-settings">
+              <div class="column-settings-header">
+                <el-checkbox v-model="checkAllColumns" @change="handleCheckAll">全选</el-checkbox>
+              </div>
+              <el-checkbox-group v-model="visibleColumns">
+                <div v-for="col in allColumns" :key="col.prop" class="column-item">
+                  <el-checkbox :value="col.prop">{{ col.label }}</el-checkbox>
+                </div>
+              </el-checkbox-group>
+            </div>
+          </el-popover>
         </span>
       </el-row>
 
@@ -66,7 +84,7 @@
       >
         <el-table-column type="selection" width="55" align="center" />
 
-        <el-table-column label="用户头像" width="80" align="center">
+        <el-table-column v-if="isColumnVisible('avatar')" label="用户头像" width="80" align="center">
           <template #default="scope">
             <el-avatar :size="40" :src="scope.row.avatar || defaultAvatar">
               {{ scope.row.username.substring(0, 1) }}
@@ -74,12 +92,12 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="username" label="用户名称" min-width="120" show-overflow-tooltip />
-        <el-table-column prop="nickname" label="用户昵称" min-width="120" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('username')" prop="username" label="用户名称" min-width="120" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('nickname')" prop="nickname" label="用户昵称" min-width="120" show-overflow-tooltip />
 
-        <el-table-column prop="deptName" label="所属部门" min-width="150" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('deptName')" prop="deptName" label="所属部门" min-width="150" show-overflow-tooltip />
 
-        <el-table-column label="角色" min-width="150" show-overflow-tooltip>
+        <el-table-column v-if="isColumnVisible('roles')" label="角色" min-width="150" show-overflow-tooltip>
           <template #default="scope">
             <el-tag
               v-for="(role, index) in scope.row.roles"
@@ -93,9 +111,9 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="phonenumber" label="手机号码" width="130" />
+        <el-table-column v-if="isColumnVisible('phonenumber')" prop="phonenumber" label="手机号码" width="130" />
 
-        <el-table-column prop="status" label="状态" width="80" align="center">
+        <el-table-column v-if="isColumnVisible('status')" prop="status" label="状态" width="80" align="center">
           <template #default="scope">
             <el-switch
               v-model="scope.row.status"
@@ -109,7 +127,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="createTime" label="创建时间" width="160" />
+        <el-table-column v-if="isColumnVisible('createTime')" prop="createTime" label="创建时间" width="160" />
 
         <el-table-column label="操作" width="240" fixed="right">
           <template #default="scope">
@@ -190,8 +208,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox, ElTable } from 'element-plus'
+import { Setting } from '@element-plus/icons-vue'
 
 const defaultAvatar = 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'
 
@@ -254,6 +273,32 @@ const pagination = reactive({
 
 const tableData = ref<any[]>([])
 const userTableRef = ref<typeof ElTable | null>(null)
+
+
+const allColumns = [
+  { prop: 'avatar', label: '用户头像' },
+  { prop: 'username', label: '用户名称' },
+  { prop: 'nickname', label: '用户昵称' },
+  { prop: 'deptName', label: '所属部门' },
+  { prop: 'roles', label: '角色' },
+  { prop: 'phonenumber', label: '手机号码' },
+  { prop: 'status', label: '状态' },
+  { prop: 'createTime', label: '创建时间' },
+]
+
+const visibleColumns = ref(allColumns.map(col => col.prop))
+const checkAllColumns = computed({
+  get: () => visibleColumns.value.length === allColumns.length,
+  set: (val: boolean) => {
+    visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+  }
+})
+
+const handleCheckAll = (val: boolean) => {
+  visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+}
+
+const isColumnVisible = (prop: string) => visibleColumns.value.includes(prop)
 
 const resetPwdForm = reactive({
   password: '',
@@ -431,5 +476,20 @@ onMounted(() => {
 
 :deep(.el-table__row) {
   height: 55px;
+}
+
+.column-settings {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.column-settings-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.column-item {
+  padding: 6px 0;
 }
 </style>

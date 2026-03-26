@@ -1,7 +1,7 @@
 <template>
-  <div class="login-container">
-    <el-card class="login-card">
-      <div class="card-header">
+  <div class="login-container place_center vwh100">
+    <el-card class="login-card p-24 pb-16">
+      <div class="card-header mb-32">
         <span>XXX系统</span>
       </div>
 
@@ -18,14 +18,14 @@
         </el-form-item>
 
         <!-- 额外链接 (可选) -->
-        <div class="extra-links">
+        <el-row justify="space-between" class="extra-links mt-8">
           <el-link type="primary" underline="never">注册账号</el-link>
           <el-link type="primary" underline="never">忘记密码?</el-link>
-        </div>
+        </el-row>
 
         <!-- 登录按钮 -->
         <el-form-item>
-          <el-button type="primary" class="login-btn" :loading="loading" @click="handleLogin">
+          <el-button type="primary" class="w100 mt-8" :loading="loading" @click="handleLogin">
             {{ loading ? '登录中...' : '登 录' }}
           </el-button>
         </el-form-item>
@@ -34,7 +34,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
@@ -73,7 +73,6 @@ const handleLogin = async () => {
 }
 
 function login() {
-
   // 模拟成功
   if (
     loginForm.username === 'user' ||
@@ -94,20 +93,14 @@ function login() {
 <style scoped>
 /* 容器*/
 .login-container {
-  height: 100vh;
   background-color: #808ea3;
-  /* 水平垂直居中 */
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 /* 登录卡片 */
 .login-card {
   width: 400px;
-  padding: 20px;
   border-radius: 6px;
-  /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
@@ -115,20 +108,5 @@ function login() {
   font-size: 20px;
   font-weight: bold;
   color: #333;
-  margin-bottom: 32px;
-}
-
-/* 按钮样式 */
-.login-btn {
-  width: 100%;
-  margin-top: 10px;
-}
-
-/* 底部链接 */
-.extra-links {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 10px;
-  font-size: 14px;
 }
 </style>

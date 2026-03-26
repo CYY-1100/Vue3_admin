@@ -61,6 +61,23 @@
             <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
               {{ isShowSearch ? '隐藏搜索' : '显示搜索' }}
             </el-button>
+            <el-popover placement="bottom-end" :width="200" trigger="click">
+              <template #reference>
+                <el-button type="info" size="small">
+                  <el-icon><Setting /></el-icon>
+                </el-button>
+              </template>
+              <div class="column-settings">
+                <div class="column-settings-header">
+                  <el-checkbox v-model="checkAllColumns" @change="handleCheckAll">全选</el-checkbox>
+                </div>
+                <el-checkbox-group v-model="visibleColumns">
+                  <div v-for="col in allColumns" :key="col.prop" class="column-item">
+                    <el-checkbox :value="col.prop">{{ col.label }}</el-checkbox>
+                  </div>
+                </el-checkbox-group>
+              </div>
+            </el-popover>
           </span>
         </el-row>
 
@@ -76,11 +93,11 @@
         >
           <el-table-column type="selection" width="55" align="center" />
 
-          <el-table-column prop="dictName" label="字典名称" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="dictType" label="字典类型" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="remark" label="备注" min-width="200" show-overflow-tooltip />
+          <el-table-column v-if="isColumnVisible('dictName')" prop="dictName" label="字典名称" min-width="150" show-overflow-tooltip />
+          <el-table-column v-if="isColumnVisible('dictType')" prop="dictType" label="字典类型" min-width="150" show-overflow-tooltip />
+          <el-table-column v-if="isColumnVisible('remark')" prop="remark" label="备注" min-width="200" show-overflow-tooltip />
 
-          <el-table-column prop="status" label="状态" width="80" align="center">
+          <el-table-column v-if="isColumnVisible('status')" prop="status" label="状态" width="80" align="center">
             <template #default="scope">
               <el-tag :type="scope.row.status === 1 ? 'success' : 'info'" size="small">
                 {{ scope.row.status === 1 ? '正常' : '停用' }}
@@ -118,7 +135,28 @@
               >当前字典类型: <strong>{{ currentDictType }}</strong></span
             >
           </span>
-          <el-button type="primary" size="small" @click="handleAddEditData()"> 新增数据 </el-button>
+          
+          <span>
+            <el-button type="primary" size="small" @click="handleAddEditData()"> 新增数据 </el-button>
+          <el-popover placement="bottom-end" :width="200" trigger="click">
+            <template #reference>
+              <el-button type="info" size="small">
+                <el-icon><Setting /></el-icon>
+
+              </el-button>
+            </template>
+            <div class="column-settings">
+              <div class="column-settings-header">
+                <el-checkbox v-model="checkAllDataColumns" @change="handleCheckAllDataColumns">全选</el-checkbox>
+              </div>
+              <el-checkbox-group v-model="visibleDataColumns">
+                <div v-for="col in dataColumns" :key="col.prop" class="column-item">
+                  <el-checkbox :value="col.prop">{{ col.label }}</el-checkbox>
+                </div>
+              </el-checkbox-group>
+            </div>
+          </el-popover>
+          </span>
         </el-row>
 
         <!-- 数据表格 -->
@@ -130,32 +168,32 @@
           class="table-content"
           row-key="id"
         >
-          <el-table-column prop="dictLabel" label="数据标签" min-width="150" />
-          <el-table-column prop="dictValue" label="数据键值" min-width="150" />
-          <el-table-column prop="cssClass" label="样式属性" width="120" />
-          <el-table-column prop="listClass" label="回显样式" width="120">
+          <el-table-column prop="dictLabel" v-if="isDataColumnVisible('dictLabel')" label="数据标签" min-width="150" />
+          <el-table-column prop="dictValue" v-if="isDataColumnVisible('dictValue')" label="数据键值" min-width="150" />
+          <el-table-column prop="cssClass" v-if="isDataColumnVisible('cssClass')" label="样式属性" width="120" />
+          <el-table-column prop="listClass" v-if="isDataColumnVisible('listClass')" label="回显样式" width="120">
             <template #default="scope">
               <el-tag :type="getListClassType(scope.row.listClass)" size="small">
                 {{ scope.row.listClass || '-' }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="isDefault" label="是否默认" width="100" align="center">
+          <el-table-column prop="isDefault" v-if="isDataColumnVisible('isDefault')" label="是否默认" width="100" align="center">
             <template #default="scope">
               <el-tag :type="scope.row.isDefault === 'Y' ? 'success' : 'info'" size="small">
                 {{ scope.row.isDefault === 'Y' ? '是' : '否' }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="status" label="状态" width="80" align="center">
+          <el-table-column prop="status" v-if="isDataColumnVisible('status')" label="状态" width="80" align="center">
             <template #default="scope">
               <el-tag :type="scope.row.status === 1 ? 'success' : 'info'" size="small">
                 {{ scope.row.status === 1 ? '正常' : '停用' }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="remark" label="备注" min-width="150" />
-          <el-table-column prop="createTime" label="创建时间" width="160" />
+          <el-table-column prop="remark" v-if="isDataColumnVisible('remark')" label="备注" min-width="150" />
+          <el-table-column prop="createTime" v-if="isDataColumnVisible('createTime')" label="创建时间" width="160" />
 
           <el-table-column label="操作" width="240" fixed="right">
             <template #default="scope">
@@ -177,7 +215,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, ElTable } from 'element-plus'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { ArrowLeft, Setting } from '@element-plus/icons-vue'
 // import DictTypeAddEdit from './components/DictTypeAddEdit.vue'
 // import DictDataAddEdit from './components/DictDataAddEdit.vue'
 
@@ -328,6 +366,55 @@ const tableData = ref<any[]>([])
 const dictDataList = ref<any[]>([])
 const dictTableRef = ref<typeof ElTable | null>(null)
 const dictDataTableRef = ref<typeof ElTable | null>(null)
+
+
+const allColumns = [
+  { prop: 'dictName', label: '字典名称' },
+  { prop: 'dictType', label: '字典类型' },
+  { prop: 'remark', label: '备注' },
+  { prop: 'status', label: '状态' },
+  { prop: 'createTime', label: '创建时间' },
+]
+
+const visibleColumns = ref(allColumns.map(col => col.prop))
+const checkAllColumns = computed({
+  get: () => visibleColumns.value.length === allColumns.length,
+  set: (val: boolean) => {
+    visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+  }
+})
+
+const handleCheckAll = (val: boolean) => {
+  visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+}
+
+const isColumnVisible = (prop: string) => visibleColumns.value.includes(prop)
+
+
+const dataColumns = [
+  { prop: 'dictLabel', label: '数据标签' },
+  { prop: 'dictValue', label: '数据键值' },
+  { prop: 'cssClass', label: '样式属性' },
+  { prop: 'listClass', label: '回显样式' },
+  { prop: 'isDefault', label: '是否默认' },
+  { prop: 'status', label: '状态' },
+  { prop: 'remark', label: '备注' },
+  { prop: 'createTime', label: '创建时间' },
+]
+
+const visibleDataColumns = ref(dataColumns.map(col => col.prop))
+const checkAllDataColumns = computed({
+  get: () => visibleDataColumns.value.length === dataColumns.length,
+  set: (val: boolean) => {
+    visibleDataColumns.value = val ? dataColumns.map(col => col.prop) : []
+  }
+})
+
+const handleCheckAllDataColumns = (val: boolean) => {
+  visibleDataColumns.value = val ? dataColumns.map(col => col.prop) : []
+}
+
+const isDataColumnVisible = (prop: string) => visibleDataColumns.value.includes(prop)
 
 // --- 计算属性 ---
 const getListClassType = computed(() => {
@@ -560,5 +647,20 @@ onMounted(() => {
   margin-top: 15px;
   display: flex;
   justify-content: flex-end;
+}
+
+.column-settings {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.column-settings-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.column-item {
+  padding: 6px 0;
 }
 </style>

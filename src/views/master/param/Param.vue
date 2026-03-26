@@ -62,6 +62,24 @@
           <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
             {{ isShowSearch ? '隐藏搜索' : '显示搜索' }}
           </el-button>
+          <el-popover placement="bottom-end" :width="200" trigger="click">
+            <template #reference>
+              <el-button type="info" size="small">
+                <el-icon><Setting /></el-icon>
+
+              </el-button>
+            </template>
+            <div class="column-settings">
+              <div class="column-settings-header">
+                <el-checkbox v-model="checkAllColumns" @change="handleCheckAll">全选</el-checkbox>
+              </div>
+              <el-checkbox-group v-model="visibleColumns">
+                <div v-for="col in allColumns" :key="col.prop" class="column-item">
+                  <el-checkbox :value="col.prop">{{ col.label }}</el-checkbox>
+                </div>
+              </el-checkbox-group>
+            </div>
+          </el-popover>
         </span>
       </el-row>
 
@@ -77,16 +95,17 @@
       >
         <el-table-column type="selection" width="55" align="center" />
 
-        <el-table-column prop="configName" label="参数名称" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="configKey" label="参数键名" min-width="180" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('configName')" prop="configName" label="参数名称" min-width="150" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('configKey')" prop="configKey" label="参数键名" min-width="180" show-overflow-tooltip />
         <el-table-column
+          v-if="isColumnVisible('configValue')"
           prop="configValue"
           label="参数键值"
           min-width="200"
           show-overflow-tooltip
         />
 
-        <el-table-column prop="configType" label="系统内置" width="100" align="center">
+        <el-table-column v-if="isColumnVisible('configType')" prop="configType" label="系统内置" width="100" align="center">
           <template #default="scope">
             <el-tag :type="scope.row.configType === 'Y' ? 'danger' : 'success'" size="small">
               {{ scope.row.configType === 'Y' ? '是' : '否' }}
@@ -94,7 +113,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="status" label="状态" width="80" align="center">
+        <el-table-column v-if="isColumnVisible('status')" prop="status" label="状态" width="80" align="center">
           <template #default="scope">
             <el-tag :type="scope.row.status === 1 ? 'success' : 'info'" size="small">
               {{ scope.row.status === 1 ? '正常' : '停用' }}
@@ -102,9 +121,9 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="remark" label="备注" min-width="150" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('remark')" prop="remark" label="备注" min-width="150" show-overflow-tooltip />
 
-        <el-table-column prop="createTime" label="创建时间" width="160" />
+        <el-table-column v-if="isColumnVisible('createTime')" prop="createTime" label="创建时间" width="160" />
 
         <el-table-column label="操作" width="240" fixed="right">
           <template #default="scope">
@@ -144,8 +163,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox, ElTable } from 'element-plus'
+import { Setting } from '@element-plus/icons-vue'
 // import ConfigAddEdit from './components/ConfigAddEdit.vue'
 
 // --- 模拟数据 ---
@@ -224,6 +244,31 @@ const pagination = reactive({
 // 表格数据
 const tableData = ref<any[]>([])
 const configTableRef = ref<typeof ElTable | null>(null)
+
+
+const allColumns = [
+  { prop: 'configName', label: '参数名称' },
+  { prop: 'configKey', label: '参数键名' },
+  { prop: 'configValue', label: '参数键值' },
+  { prop: 'configType', label: '系统内置' },
+  { prop: 'status', label: '状态' },
+  { prop: 'remark', label: '备注' },
+  { prop: 'createTime', label: '创建时间' },
+]
+
+const visibleColumns = ref(allColumns.map(col => col.prop))
+const checkAllColumns = computed({
+  get: () => visibleColumns.value.length === allColumns.length,
+  set: (val: boolean) => {
+    visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+  }
+})
+
+const handleCheckAll = (val: boolean) => {
+  visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+}
+
+const isColumnVisible = (prop: string) => visibleColumns.value.includes(prop)
 
 // --- 方法定义 ---
 
@@ -379,5 +424,20 @@ onMounted(() => {
   margin-top: 15px;
   display: flex;
   justify-content: flex-end;
+}
+
+.column-settings {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.column-settings-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.column-item {
+  padding: 6px 0;
 }
 </style>

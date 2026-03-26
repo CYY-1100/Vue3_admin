@@ -58,6 +58,24 @@
           <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
             {{ isShowSearch ? '隐藏搜索' : '显示搜索' }}
           </el-button>
+          <el-popover placement="bottom-end" :width="200" trigger="click">
+            <template #reference>
+              <el-button type="info" size="small">
+                <el-icon><Setting /></el-icon>
+
+              </el-button>
+            </template>
+            <div class="column-settings">
+              <div class="column-settings-header">
+                <el-checkbox v-model="checkAllColumns" @change="handleCheckAll">全选</el-checkbox>
+              </div>
+              <el-checkbox-group v-model="visibleColumns">
+                <div v-for="col in allColumns" :key="col.prop" class="column-item">
+                  <el-checkbox :value="col.prop">{{ col.label }}</el-checkbox>
+                </div>
+              </el-checkbox-group>
+            </div>
+          </el-popover>
         </span>
       </el-row>
 
@@ -70,31 +88,31 @@
         class="table-content"
         highlight-current-row
       >
-        <el-table-column prop="logId" label="日志编号" width="100" />
-        <el-table-column prop="title" label="操作模块" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="businessType" label="业务类型" width="100" align="center">
+        <el-table-column v-if="isColumnVisible('logId')" prop="logId" label="日志编号" width="100" />
+        <el-table-column v-if="isColumnVisible('title')" prop="title" label="操作模块" min-width="150" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('businessType')" prop="businessType" label="业务类型" width="100" align="center">
           <template #default="scope">
             <el-tag size="small">{{ getBusinessTypeText(scope.row.businessType) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="method" label="请求方式" width="90" align="center">
+        <el-table-column v-if="isColumnVisible('method')" prop="method" label="请求方式" width="90" align="center">
           <template #default="scope">
             <el-tag size="small" :type="getRequestMethodType(scope.row.requestMethod)">
               {{ scope.row.requestMethod }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="operName" label="操作人员" width="120" show-overflow-tooltip />
-        <el-table-column prop="deptName" label="部门名称" width="120" show-overflow-tooltip />
-        <el-table-column prop="operIp" label="主机地址" width="140" show-overflow-tooltip />
-        <el-table-column prop="status" label="状态" width="80" align="center">
+        <el-table-column v-if="isColumnVisible('operName')" prop="operName" label="操作人员" width="120" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('deptName')" prop="deptName" label="部门名称" width="120" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('operIp')" prop="operIp" label="主机地址" width="140" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('status')" prop="status" label="状态" width="80" align="center">
           <template #default="scope">
             <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
               {{ scope.row.status === 1 ? '成功' : '失败' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="operTime" label="操作时间" width="160" sortable />
+        <el-table-column v-if="isColumnVisible('operTime')" prop="operTime" label="操作时间" width="160" sortable />
 
         <el-table-column label="操作" width="100" fixed="right" align="center">
           <template #default="scope">
@@ -166,9 +184,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox, ElTable } from 'element-plus'
-import { Download, Delete } from '@element-plus/icons-vue'
+import { Download, Delete, Setting } from '@element-plus/icons-vue'
 
 // --- 模拟数据 ---
 const mockData = Array.from({ length: 30 }).map((_, index) => ({
@@ -211,6 +229,33 @@ const pagination = reactive({
 
 const tableData = ref<any[]>([])
 const logTableRef = ref<typeof ElTable | null>(null)
+
+
+const allColumns = [
+  { prop: 'logId', label: '日志编号' },
+  { prop: 'title', label: '操作模块' },
+  { prop: 'businessType', label: '业务类型' },
+  { prop: 'method', label: '请求方式' },
+  { prop: 'operName', label: '操作人员' },
+  { prop: 'deptName', label: '部门名称' },
+  { prop: 'operIp', label: '主机地址' },
+  { prop: 'status', label: '状态' },
+  { prop: 'operTime', label: '操作时间' },
+]
+
+const visibleColumns = ref(allColumns.map(col => col.prop))
+const checkAllColumns = computed({
+  get: () => visibleColumns.value.length === allColumns.length,
+  set: (val: boolean) => {
+    visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+  }
+})
+
+const handleCheckAll = (val: boolean) => {
+  visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+}
+
+const isColumnVisible = (prop: string) => visibleColumns.value.includes(prop)
 
 // --- 辅助函数 ---
 const getBusinessTypeText = (type: number) => {
@@ -388,5 +433,20 @@ onMounted(() => {
 :deep(.el-descriptions__label) {
   width: 120px;
   font-weight: bold;
+}
+
+.column-settings {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.column-settings-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.column-item {
+  padding: 6px 0;
 }
 </style>

@@ -1,15 +1,10 @@
 <template>
-  <div class="dept-container">
-    <!-- 搜索 -->
-    <el-card shadow="never" class="search-card" v-show="isShowSearch">
+  <div class="wh100 col">
+    <!-- 搜索区 -->
+    <el-card shadow="never" class="mb-16" v-show="isShowSearch">
       <el-form :inline="true" :model="searchForm" class="search-form">
-        <el-form-item label="部门:">
-          <el-input
-            v-model="searchForm.name"
-            placeholder="部门名称"
-            clearable
-            @keyup.enter="handleSearch"
-          />
+        <el-form-item label="部门名称:">
+          <el-input v-model="searchForm.name" placeholder="请输入部门名称" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="状态：">
           <el-select v-model="searchForm.status" placeholder="全部" clearable style="width: 120px">
@@ -24,77 +19,71 @@
       </el-form>
     </el-card>
 
-    <el-card shadow="never" class="table-card">
+    <!-- 数据展示 -->
+    <el-card shadow="never" class="flex_1" :loading="loading">
       <!-- 功能区 -->
-      <el-row justify="space-between" class="table-header">
+      <el-row justify="space-between" class="mb-16">
         <span>
-          <el-button type="primary" size="small" @click="addEditDept">新增</el-button>
-          <el-button type="primary" size="small" @click="addEditDept">导入</el-button>
-          <el-button type="warning" size="small" @click="addEditDept">导出</el-button>
+          <el-button type="primary" size="small" @click="addEditDept()">新增</el-button>
+          <el-button type="warning" size="small" plain @click="handleExport">导出</el-button>
         </span>
 
         <span>
-          <el-button type="info" size="small" @click="toggleAll()">{{
-            isExpand ? '收起' : '展开'
-          }}</el-button>
-          <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">{{
-            isShowSearch ? '隐藏' : '显示'
-          }}</el-button>
+          <el-button type="info" size="small" @click="toggleExpand">
+            {{ isExpand ? '收起' : '展开' }}表格
+          </el-button>
+          <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
+            {{ isShowSearch ? '隐藏' : '显示' }}搜索
+          </el-button>
+          <ColumnSettings v-model:columns="columns" />
         </span>
       </el-row>
+
       <!-- 表格 -->
-      <el-table
-        row-key="id"
-        ref="deptTableRef"
-        :data="tableData"
-        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-        v-loading="loading"
-        class="table-content"
-      >
-        <el-table-column prop="name" label="部门名称" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="code" label="部门编码" width="150" />
-        <el-table-column prop="sort" label="排序" width="80" align="center" />
-        <el-table-column prop="status" label="状态" width="100" align="center">
-          <template #default="scope">
-            <el-switch
-              v-model="scope.row.status"
-              :active-value="1"
-              :inactive-value="0"
-              inline-prompt
-              active-text="启"
-              inactive-text="停"
-              @change="handleStatusChange(scope.row)"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" />
-        <el-table-column label="操作" width="160" fixed="right">
-          <template #default="scope">
-            <el-button link type="primary" @click="addEditDept(scope.row)">新增</el-button>
-            <el-button link type="primary" @click="addEditDept(scope.row)">编辑</el-button>
-            <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <BaseTable ref="baseTableRef" row-key="id" :columns="columns" :data="tableData" :pagination="pagination"
+        :height="'560px'" @sort-change="sortChange" @update:pagination="handlePaginationUpdate">
+
+        <template #status="{ row }">
+          <el-switch v-model="row.status" :active-value="1" :inactive-value="0" inline-prompt active-text="启"
+            inactive-text="停" @change="handleStatusChange(row)" />
+        </template>
+
+        <template #action="{ row }">
+          <el-button link type="primary" size="small" @click="addEditDept(row)">新增</el-button>
+          <el-button link type="primary" size="small" @click="addEditDept(row)">编辑</el-button>
+          <el-button link type="danger" size="small" @click="handleDelete(row)">删除</el-button>
+        </template>
+      </BaseTable>
+
+      <!-- 分页 -->
+      <BasePager :pagination="pagination" @update:pagination="handlePaginationUpdate" />
     </el-card>
 
     <!-- 新增、编辑对话框 -->
-    <DeptAddEdit
-      v-if="dialogVisible"
-      :dialogVisible="dialogVisible"
-      :deptId="deptId"
-      :deptTree="mockData"
-      @closeDialog="closeDialog"
-    />
+    <DeptAddEdit v-if="dialogVisible" :dialogVisible="dialogVisible" :deptId="deptId" :deptTree="mockData"
+      @closeDialog="closeDialog" />
   </div>
 </template>
 
-<script lang="ts" setup>
-import DeptAddEdit from './components/DeptAddEdit.vue'
+<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, ElTable } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import BaseTable, { TableColumn } from '@/components/BaseTable.vue';
+import BasePager, { PaginationConfig } from '@/components/BasePager.vue';
+import ColumnSettings from '@/components/ColumnSettings.vue'
+import DeptAddEdit from './components/DeptAddEdit.vue'
 
-// --- 模拟数据 ---
+// 1. 定义表头
+const columns = ref<TableColumn[]>([
+  { prop: 'name', label: '部门名称', minWidth: 200, show: true },
+  { prop: 'code', label: '部门编码', width: 150, show: true },
+  { prop: 'sort', label: '排序', width: 80, align: 'center', show: true },
+  { prop: 'status', label: '状态', width: 100, show: true },
+  { prop: 'createTime', label: '创建时间', width: 180, show: true },
+  { prop: 'action', label: '操作', width: 180, fixed: 'right' }
+])
+
+// 模拟数据
 const mockData = [
   {
     id: 1,
@@ -111,26 +100,9 @@ const mockData = [
         sort: 1,
         status: 1,
         createTime: '2026-01-02 10:00:00',
-        parentId: 1,
         children: [
-          {
-            id: 4,
-            name: '前端组',
-            code: 'FE',
-            sort: 1,
-            status: 1,
-            createTime: '2026-01-03 10:00:00',
-            parentId: 2,
-          },
-          {
-            id: 5,
-            name: '后端组',
-            code: 'BE',
-            sort: 2,
-            status: 1,
-            createTime: '2026-01-03 10:00:00',
-            parentId: 2,
-          },
+          { id: 4, name: '前端组', code: 'FE', sort: 1, status: 1, createTime: '2026-01-03 10:00:00' },
+          { id: 5, name: '后端组', code: 'BE', sort: 2, status: 1, createTime: '2026-01-03 10:00:00' },
         ],
       },
       {
@@ -140,162 +112,120 @@ const mockData = [
         sort: 2,
         status: 0,
         createTime: '2026-01-02 11:00:00',
-        parentId: 1,
         children: [],
       },
     ],
   },
 ]
 
-// --- 状态定义 ---
+const tableData = ref<any[]>([])
+const loading = ref(false)
 const isShowSearch = ref(true)
 const isExpand = ref(false)
-const loading = ref(false)
-let dialogVisible = ref(false)
+const dialogVisible = ref(false)
+const deptId = ref('')
+
+const pagination = reactive<PaginationConfig>({
+  currentPage: 1,
+  pageSize: 10,
+  pageSizes: [10, 20, 50, 100],
+  total: 100
+})
 
 const searchForm = reactive({
   name: '',
-  status: null,
+  status: null as number | null,
 })
 
-// 表格数据
-let tableData = reactive([])
+const baseTableRef = ref()
 
-const deptTableRef = ref<typeof ElTable | null>(null)
-
-// --- 方法定义 ---
-// 全部展开/收起
-const toggleAll = () => {
+// 展开/收起
+const toggleExpand = () => {
   isExpand.value = !isExpand.value
-  expandTree(tableData)
-  // nextTick(() => {
-  //   expandTree(tableData)
-  // })
-}
-function expandTree(tableData: Array<any> = []) {
-  tableData.forEach((row: any) => {
-    // 第二个参数可选，传 true 强制展开，false 强制收起，不传则切换
-    deptTableRef.value?.toggleRowExpansion(row, isExpand.value)
+  tableData.value.forEach((row: any) => {
+    baseTableRef.value?.tableRef?.toggleRowExpansion(row, isExpand.value)
     if (row.children) {
-      expandTree(row.children)
+      expandTree(row.children, isExpand.value)
     }
   })
 }
 
-function closeDialog() {
+const expandTree = (data: any[], expand: boolean) => {
+  data.forEach((row: any) => {
+    baseTableRef.value?.tableRef?.toggleRowExpansion(row, expand)
+    if (row.children) {
+      expandTree(row.children, expand)
+    }
+  })
+}
+
+const closeDialog = () => {
   dialogVisible.value = false
 }
 
-// 加载数据
 const queryDeptList = () => {
   loading.value = true
   setTimeout(() => {
-    // 模拟后端筛选逻辑
-    let data = JSON.parse(JSON.stringify(mockData))
-    tableData = data
+    tableData.value = JSON.parse(JSON.stringify(mockData))
     loading.value = false
   }, 500)
 }
 
-// 搜索
 const handleSearch = () => {
   queryDeptList()
 }
 
-// 重置
 const resetSearch = () => {
   searchForm.name = ''
   searchForm.status = null
   queryDeptList()
 }
 
-// 新增/修改部门
-let deptId = ref('')
-function addEditDept(deptId: String | undefined) {
-  deptId = deptId
+const handlePaginationUpdate = (newConfig: PaginationConfig) => {
+  console.log('分页更新:', newConfig)
+}
+
+const sortChange = (row: any) => {
+  console.log(row)
+}
+
+const addEditDept = (row?: any) => {
+  deptId.value = row ? row.id : ''
   dialogVisible.value = true
 }
 
-// 删除部门
-function handleDelete(row: any) {
+const handleDelete = (row: any) => {
   const hasChildren = row.children && row.children.length > 0
   const msg = hasChildren
     ? `确定要删除部门【${row.name}】吗？\n注意：该部门下存在子部门，删除后将一并移除！`
     : `确定要删除部门【${row.name}】吗？`
 
-  ElMessageBox.confirm(msg, '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
+  ElMessageBox.confirm(msg, '警告', { type: 'warning' })
     .then(() => {
-      deleteDept(row.id)
+      ElMessage.success('删除成功')
+      queryDeptList()
     })
     .catch(() => {})
 }
 
-// 删除请求
-function deleteDept(id: string) {
-  // 这里调用后端 API
-  ElMessage.success('删除成功')
-  queryDeptList()
+const handleStatusChange = (row: any) => {
+  if(row.name){
+    const text = row.status === 1 ? '启用' : '停用'
+    ElMessage.success(`已${text}部门：${row.name}`)
+  }
 }
 
-// 状态切换
-function handleStatusChange(row: any) {
-  const text = row.status === 1 ? '启用' : '停用'
-  ElMessage.success(`已${text}部门：${row.name}`)
-  // 这里调用后端 API 更新状态
+const handleExport = () => {
+  ElMessage.info('导出功能')
 }
 
-// 加载数据
 onMounted(() => {
   queryDeptList()
 })
 </script>
 
 <style scoped>
-.dept-container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.search-card {
-  margin-bottom: 16px;
-}
-
 .search-form .el-form-item {
-  margin-bottom: 0;
-  margin-right: 20px;
-}
-
-.table-card {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.table-header {
-  margin-bottom: 16px;
-}
-
-:deep(.table-content) {
-  --el-table-border-color: #d3d3d3;
-  border: 1px solid #d3d3d3;
-  border-bottom: none !important;
-  width: 100%;
-  height: calc(100% - 32px - 10px);
-}
-
-.table-title {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-/* 树形表格微调 */
-:deep(.el-table__expand-icon) {
-  font-size: 14px;
+  margin: 2px 16px 2px 0px;
 }
 </style>

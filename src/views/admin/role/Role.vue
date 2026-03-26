@@ -4,20 +4,10 @@
     <el-card shadow="never" class="search-card" v-show="isShowSearch">
       <el-form :inline="true" :model="searchForm" class="search-form">
         <el-form-item label="角色名称:">
-          <el-input
-            v-model="searchForm.roleName"
-            placeholder="请输入角色名称"
-            clearable
-            @keyup.enter="handleSearch"
-          />
+          <el-input v-model="searchForm.roleName" placeholder="请输入角色名称" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="角色权限:">
-          <el-input
-            v-model="searchForm.roleKey"
-            placeholder="请输入角色权限字符"
-            clearable
-            @keyup.enter="handleSearch"
-          />
+          <el-input v-model="searchForm.roleKey" placeholder="请输入角色权限字符" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="状态：">
           <el-select v-model="searchForm.status" placeholder="全部" clearable style="width: 120px">
@@ -37,42 +27,54 @@
       <el-row justify="space-between" class="table-header">
         <el-button type="primary" size="small" @click="handleAddEdit()"> 新增 </el-button>
 
-        <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
-          {{ isShowSearch ? '隐藏搜索' : '显示搜索' }}
-        </el-button>
+        <span>
+          <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
+            {{ isShowSearch ? '隐藏搜索' : '显示搜索' }}
+          </el-button>
+          <el-popover placement="bottom-end" :width="200" trigger="click">
+            <template #reference>
+              <el-button type="info" size="small">
+                <el-icon>
+                  <Setting />
+                </el-icon>
+
+              </el-button>
+            </template>
+            <div class="column-settings">
+              <div class="column-settings-header">
+                <el-checkbox v-model="checkAllColumns" @change="handleCheckAll">全选</el-checkbox>
+              </div>
+              <el-checkbox-group v-model="visibleColumns">
+                <div v-for="col in allColumns" :key="col.prop" class="column-item">
+                  <el-checkbox :value="col.prop">{{ col.label }}</el-checkbox>
+                </div>
+              </el-checkbox-group>
+            </div>
+          </el-popover>
+        </span>
       </el-row>
 
       <!-- 表格 -->
-      <el-table
-        ref="roleTableRef"
-        :data="tableData"
-        v-loading="loading"
-        :stripe="true"
-        class="table-content"
-        highlight-current-row
-      >
-        <el-table-column prop="roleName" label="角色名称" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="roleKey" label="角色权限" width="150" show-overflow-tooltip>
+      <el-table ref="roleTableRef" :data="tableData" v-loading="loading" :stripe="true" class="table-content"
+        highlight-current-row>
+        <el-table-column v-if="isColumnVisible('roleName')" prop="roleName" label="角色名称" min-width="150"
+          show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('roleKey')" prop="roleKey" label="角色权限" width="150"
+          show-overflow-tooltip>
           <template #default="scope">
             <el-tag effect="plain">{{ scope.row.roleKey }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="roleSort" label="显示顺序" width="100" align="center" />
-        <el-table-column prop="status" label="状态" width="100" align="center">
+        <el-table-column v-if="isColumnVisible('roleSort')" prop="roleSort" label="显示顺序" width="100" align="center" />
+        <el-table-column v-if="isColumnVisible('status')" prop="status" label="状态" width="100" align="center">
           <template #default="scope">
-            <el-switch
-              v-model="scope.row.status"
-              :active-value="1"
-              :inactive-value="0"
-              inline-prompt
-              active-text="启"
-              inactive-text="停"
-              @change="handleStatusChange(scope.row)"
-            />
+            <el-switch v-model="scope.row.status" :active-value="1" :inactive-value="0" inline-prompt active-text="启"
+              inactive-text="停" @change="handleStatusChange(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" />
-        <el-table-column prop="remark" label="备注" min-width="150" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('createTime')" prop="createTime" label="创建时间" width="180" />
+        <el-table-column v-if="isColumnVisible('remark')" prop="remark" label="备注" min-width="150"
+          show-overflow-tooltip />
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="scope">
             <el-button link type="primary" size="small" @click="handleAddEdit(scope.row)">
@@ -113,9 +115,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox, ElTable } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Setting } from '@element-plus/icons-vue'
 // 假设你有一个对应的角色编辑组件
 // import RoleAddEdit from './components/RoleAddEdit.vue'
 
@@ -167,6 +169,30 @@ const searchForm = reactive({
 const tableData = ref<any[]>([])
 
 const roleTableRef = ref<typeof ElTable | null>(null)
+
+
+const allColumns = [
+  { prop: 'roleName', label: '角色名称' },
+  { prop: 'roleKey', label: '角色权限' },
+  { prop: 'roleSort', label: '显示顺序' },
+  { prop: 'status', label: '状态' },
+  { prop: 'createTime', label: '创建时间' },
+  { prop: 'remark', label: '备注' },
+]
+
+const visibleColumns = ref(allColumns.map(col => col.prop))
+const checkAllColumns = computed({
+  get: () => visibleColumns.value.length === allColumns.length,
+  set: (val: boolean) => {
+    visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+  }
+})
+
+const handleCheckAll = (val: boolean) => {
+  visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+}
+
+const isColumnVisible = (prop: string) => visibleColumns.value.includes(prop)
 
 // --- 方法定义 ---
 
@@ -237,7 +263,7 @@ function handleDelete(row: any) {
     .then(() => {
       deleteRole(row.id)
     })
-    .catch(() => {})
+    .catch(() => { })
 }
 
 // 删除请求
@@ -281,7 +307,8 @@ onMounted(() => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden; /* 防止溢出 */
+  overflow: hidden;
+  /* 防止溢出 */
 }
 
 .table-header {
@@ -304,5 +331,20 @@ onMounted(() => {
 /* 优化表格行高 */
 :deep(.el-table__row) {
   height: 45px;
+}
+
+.column-settings {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.column-settings-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.column-item {
+  padding: 6px 0;
 }
 </style>

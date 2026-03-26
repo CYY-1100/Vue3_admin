@@ -9,11 +9,6 @@ const router = createRouter({
     },
     {
       path: '/login',
-      beforeEnter: (to, from) => {
-        if (localStorage.getItem('username')) {
-          return '/home'
-        }
-      },
       component: () => import('@/views/Login.vue'),
     },
     {
@@ -25,33 +20,39 @@ const router = createRouter({
           path: '/home',
           name: 'dashboard',
           component: () => import('@/views/comm/dashboard/Dashboard.vue'),
+        }, 
+        {
+          path: '/template',
+          name: 'template',
+          component: () => import('@/views/Template.vue'),
         },
         // -------------------------------------------------------admin--------------------------------------------------
         // 用户管理
         {
-          path: '/user/station',
-          name: 'station',
-          component: () => import('@/views/admin/station/Station.vue'),
+          path: '/user/role',
+          name: 'role',
+          component: () => import('@/views/admin/role/Role.vue'),
         },
         {
-          path: '/user/list',
-          name: 'users',
-          component: () => import('@/views/admin/user/User.vue'),
+          path: '/user/user_list',
+          name: 'user_list',
+          component: () => import('@/views/admin/user/UserList.vue'),
         },
         {
-          path: '/user/table',
-          name: 'userTable',
-          component: () => import('@/views/admin/user/UserTable.vue'),
+          path: '/user/user_online',
+          name: 'user_online',
+          component: () => import('@/views/admin/user/UserOnline.vue'),
         },
+        // 部门管理
         {
-          path: '/user/dept',
+          path: '/dept/dept',
           name: 'dept',
           component: () => import('@/views/admin/dept/Dept.vue'),
         },
         {
-          path: '/user/role',
-          name: 'role',
-          component: () => import('@/views/admin/role/Role.vue'),
+          path: '/dept/station',
+          name: 'station',
+          component: () => import('@/views/admin/station/Station.vue'),
         },
         // 日志管理
         {

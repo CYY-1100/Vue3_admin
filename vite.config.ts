@@ -27,12 +27,4 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  // css: {
-  //   transformer: 'lightningcss',
-  //   lightningcss: {
-  //     // include: ['./src/**/*.{css,scss,vue}'],
-  //     // // 开启某些规范化特性（取决于具体版本支持）
-  //     // targets: browserslistToTargets(browserslist('>= 0.25%')),
-  //   },
-  // },
 })

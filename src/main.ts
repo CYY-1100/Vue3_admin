@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-
+import 'modern-normalize'; 
 import '@/assets/css/main.css'
 
 // Element Plus

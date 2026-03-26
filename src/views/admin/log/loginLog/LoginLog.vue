@@ -63,6 +63,24 @@
           <el-button type="info" size="small" @click="isShowSearch = !isShowSearch">
             {{ isShowSearch ? '隐藏搜索' : '显示搜索' }}
           </el-button>
+          <el-popover placement="bottom-end" :width="200" trigger="click">
+            <template #reference>
+              <el-button type="info" size="small">
+                <el-icon><Setting /></el-icon>
+
+              </el-button>
+            </template>
+            <div class="column-settings">
+              <div class="column-settings-header">
+                <el-checkbox v-model="checkAllColumns" @change="handleCheckAll">全选</el-checkbox>
+              </div>
+              <el-checkbox-group v-model="visibleColumns">
+                <div v-for="col in allColumns" :key="col.prop" class="column-item">
+                  <el-checkbox :value="col.prop">{{ col.label }}</el-checkbox>
+                </div>
+              </el-checkbox-group>
+            </div>
+          </el-popover>
         </span>
       </el-row>
 
@@ -78,32 +96,33 @@
       >
         <el-table-column type="selection" width="55" align="center" />
 
-        <el-table-column prop="infoId" label="访问编号" width="100" />
-        <el-table-column prop="userName" label="用户账号" min-width="120" show-overflow-tooltip />
-        <el-table-column prop="status" label="登录状态" width="90" align="center">
+        <el-table-column v-if="isColumnVisible('infoId')" prop="infoId" label="访问编号" width="100" />
+        <el-table-column v-if="isColumnVisible('userName')" prop="userName" label="用户账号" min-width="120" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('status')" prop="status" label="登录状态" width="90" align="center">
           <template #default="scope">
             <el-tag :type="scope.row.status === 0 ? 'success' : 'danger'">
               {{ scope.row.status === 0 ? '成功' : '失败' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="ipaddr" label="登录 IP" width="140" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('ipaddr')" prop="ipaddr" label="登录 IP" width="140" show-overflow-tooltip />
         <el-table-column
+          v-if="isColumnVisible('loginLocation')"
           prop="loginLocation"
           label="登录地点"
           min-width="150"
           show-overflow-tooltip
         />
-        <el-table-column prop="browser" label="浏览器" min-width="120" show-overflow-tooltip />
-        <el-table-column prop="os" label="操作系统" min-width="120" show-overflow-tooltip />
-        <el-table-column prop="msg" label="提示消息" min-width="180" show-overflow-tooltip>
+        <el-table-column v-if="isColumnVisible('browser')" prop="browser" label="浏览器" min-width="120" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('os')" prop="os" label="操作系统" min-width="120" show-overflow-tooltip />
+        <el-table-column v-if="isColumnVisible('msg')" prop="msg" label="提示消息" min-width="180" show-overflow-tooltip>
           <template #default="scope">
             <span :style="{ color: scope.row.status === 0 ? '#67c23a' : '#f56c6c' }">
               {{ scope.row.msg }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column prop="loginTime" label="登录时间" width="160" sortable />
+        <el-table-column v-if="isColumnVisible('loginTime')" prop="loginTime" label="登录时间" width="160" sortable />
 
         <el-table-column label="操作" width="100" fixed="right" align="center">
           <template #default="scope">
@@ -155,9 +174,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox, ElTable } from 'element-plus'
-import { Download, Delete } from '@element-plus/icons-vue'
+import { Download, Delete, Setting } from '@element-plus/icons-vue'
 
 // --- 模拟数据生成器 ---
 const browsers = ['Chrome 120', 'Firefox 115', 'Safari 17', 'Edge 120']
@@ -203,6 +222,33 @@ const pagination = reactive({
 
 const tableData = ref<any[]>([])
 const logTableRef = ref<typeof ElTable | null>(null)
+
+
+const allColumns = [
+  { prop: 'infoId', label: '访问编号' },
+  { prop: 'userName', label: '用户账号' },
+  { prop: 'status', label: '登录状态' },
+  { prop: 'ipaddr', label: '登录IP' },
+  { prop: 'loginLocation', label: '登录地点' },
+  { prop: 'browser', label: '浏览器' },
+  { prop: 'os', label: '操作系统' },
+  { prop: 'msg', label: '提示消息' },
+  { prop: 'loginTime', label: '登录时间' },
+]
+
+const visibleColumns = ref(allColumns.map(col => col.prop))
+const checkAllColumns = computed({
+  get: () => visibleColumns.value.length === allColumns.length,
+  set: (val: boolean) => {
+    visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+  }
+})
+
+const handleCheckAll = (val: boolean) => {
+  visibleColumns.value = val ? allColumns.map(col => col.prop) : []
+}
+
+const isColumnVisible = (prop: string) => visibleColumns.value.includes(prop)
 
 // --- 方法定义 ---
 
@@ -350,5 +396,20 @@ onMounted(() => {
 :deep(.el-descriptions__label) {
   width: 100px;
   font-weight: bold;
+}
+
+.column-settings {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.column-settings-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.column-item {
+  padding: 6px 0;
 }
 </style>

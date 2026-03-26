@@ -1,18 +1,19 @@
+/* 消除不同网页浏览器之间默认样式带来的差异 */
 @import 'modern-normalize/modern-normalize.css';
+/* 边距 */
+@import './comm.css';
 
-/* 补充一些项目特定的全局设置 */
-html,
 body {
-  height: 100%;
-  background-color: #f5f7fa; /* 常见的后台管理系统背景色 */
-}
-
-#app {
-  height: 100%;
+  background-color: rgb(189, 189, 189);
 }
 
 /* 移除 a 标签默认下划线 (如果项目需要) */
 a {
   text-decoration: none;
   color: inherit;
+}
+
+/* 或者更通用，针对所有获得焦点的元素（不推荐，会影响整体可访问性） */
+*:focus {
+  outline: none !important;
 }

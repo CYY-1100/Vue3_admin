@@ -4,7 +4,7 @@
       <el-icon class="collapse-icon" @click="handleCollapse()">
         <component :is="isCollapse ? 'Expand' : 'Fold'" />
       </el-icon>
-      <span class="logo-text">XXX信息管理系统</span>
+      <span class="logo-text">信息管理系统</span>
     </el-row>
 
     <el-dropdown @command="handleCommand">
@@ -40,13 +40,8 @@ const props = defineProps({
 let username = localStorage.getItem('username')
 
 function handleCommand(cmd: string) {
-  switch (cmd) {
-    case 'info':
-      logOut()
-      break
-    case 'logout':
-      logOut()
-      break
+  if (cmd === 'logout') {
+    logOut()
   }
 }
 

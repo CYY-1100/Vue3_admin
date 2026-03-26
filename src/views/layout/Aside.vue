@@ -59,29 +59,41 @@ onBeforeMount(() => {
   if (username == 'admin') {
     menuList = [
       {
+        title: '模板',
+        icon: 'Aim',
+        index: '/template',
+      },
+      {
+        title: '部门管理',
+        index: '/dept',
+        icon: 'Aim',
+        children: [
+          {
+            title: '部门列表',
+            index: '/dept/dept',
+          },
+          {
+            title: '岗位列表',
+            index: '/dept/station',
+          },
+        ],
+      },
+      {
         title: '用户管理',
         index: '/user',
         icon: 'User',
         children: [
-          {
-            title: '部门列表',
-            index: '/user/dept',
-          },
-          {
-            title: '岗位列表',
-            index: '/user/station',
-          },
           {
             title: '角色列表',
             index: '/user/role',
           },
           {
             title: '用户列表',
-            index: '/user/list',
+            index: '/user/user_list',
           },
           {
-            title: '封装表格',
-            index: '/user/table',
+            title: '在线用户',
+            index: '/user/user_online',
           },
         ],
       },
@@ -127,6 +139,14 @@ onBeforeMount(() => {
             title: '服务监控',
             index: '/monitor/server',
           },
+          {
+            title: '缓存监控',
+            index: '/monitor/redis',
+          },
+          {
+            title: '定时任务',
+            index: '/monitor/task',
+          },
         ],
       },
       {
@@ -157,11 +177,8 @@ onBeforeMount(() => {
 .layout-aside {
   background-color: #304156;
   transition: width 0.3s;
+  /* 菜单名称太长, 会有横向滚动条 */
   overflow-x: hidden;
-  flex-shrink: 0;
-  /* 关键：禁止侧边栏被压缩 */
-  display: flex;
-  flex-direction: column;
 }
 
 .side-menu {
